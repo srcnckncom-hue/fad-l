@@ -15,6 +15,12 @@ PAL = {
     'E': (176, 166, 72, 255),   # göz
     'W': (235, 230, 215, 255),  # diş
     'Z': (90, 120, 210, 255),   # uyku z'leri
+    'R': (226, 72, 96, 255),    # kalp
+    'w': (250, 248, 242, 255),  # balon içi
+    'a': (64, 22, 30, 255),     # minder kontur
+    'b': (112, 38, 48, 255),    # minder koyu
+    'c': (150, 56, 66, 255),    # minder
+    'd': (186, 92, 98, 255),    # minder parlak
 }
 
 def blank():
@@ -124,7 +130,7 @@ KMDMDMMMMDMDMDMKKTTKTTK.........
 .KKKKKKKKKKKKKKKKKKKKKK.........
 """)
 
-def sitting(blink=False, wag=False, yawn=0):
+def sitting(blink=False, wag=False, yawn=0, meow=False):
     g = [list(r.ljust(W, '.')) for r in SIT]
     if wag:
         setpx(g, 0, 19, '.KK....')
@@ -134,6 +140,10 @@ def sitting(blink=False, wag=False, yawn=0):
     if blink or yawn:
         setpx(g, 24, 7, 'MM')
         setpx(g, 23, 8, 'MKK')
+    if meow:
+        setpx(g, 22, 10, 'LLLLKK')
+        setpx(g, 22, 11, 'LLKPPK')
+        setpx(g, 22, 12, 'TKKKK.')
     if yawn == 1:
         setpx(g, 22, 10, 'LLLLKK')
         setpx(g, 22, 11, 'LLKPPK')
@@ -210,6 +220,55 @@ def stretching(blink=True):
     setpx(g, 22, 16, 'KK')
     return g
 
+def crouch():
+    g = blank()
+    stamp(g, BODY, 0, BODY_TOP + 2)
+    for x, near in ((5, False), (16, False), (10, True), (21, True)):
+        setpx(g, x, 22, 'KMLK' if near else 'KMDK')
+        setpx(g, x, 23, 'KKKK')
+    return g
+
+BUBBLE = rows("""
+.KKKKKKKKKK.
+KwwwwwwwwwwK
+KwwRRwRRwwwK
+KwRRRRRRRwwK
+KwRRRRRRRwwK
+KwwRRRRRwwwK
+KwwwRRRwwwwK
+KwwwwRwwwwwK
+.KKKKKwKKKK.
+.....KwK....
+......K.....
+""")
+
+def cushion(w=42, h=15):
+    im = Image.new('RGBA', (w, h))
+    cx, cy, rx, ry = w / 2, h / 2, w / 2, h / 2 - 0.2
+    def inside(x, y):
+        return abs((x + .5 - cx) / rx) ** 3 + abs((y + .5 - cy) / ry) ** 2.4 <= 1
+    for y in range(h):
+        for x in range(w):
+            if not inside(x, y):
+                continue
+            edge = not all(inside(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if edge:
+                c = 'a'
+            elif y <= 4:
+                c = 'd'
+            elif y >= h - 4:
+                c = 'b'
+            else:
+                c = 'c'
+            im.putpixel((x, y), PAL[c])
+    # ortadaki düğme ve dikiş çizgisi
+    for x in range(8, w - 8):
+        if x % 3 == 0:
+            im.putpixel((x, 8), PAL['b'])
+    for dx in (-1, 0):
+        im.putpixel((w // 2 + dx, 7), PAL['a'])
+    return im
+
 FRAMES = {}
 # yürüyüş: çapraz bacak çiftleri birlikte hareket eder
 FRAMES['walk'] = [
@@ -223,6 +282,10 @@ FRAMES['sit'] = [sitting(), sitting(wag=True), sitting(blink=True)]
 FRAMES['yawn'] = [sitting(blink=True), sitting(yawn=1), sitting(yawn=2), sitting(yawn=2), sitting(yawn=1)]
 FRAMES['sleep'] = [sleeping(False, 1), sleeping(True, 2)]
 FRAMES['stretch'] = [stretching()]
+FRAMES['crouch'] = [crouch()]
+FRAMES['air'] = [standing((-3, -2, 3, 2))]
+FRAMES['meow'] = [sitting(), sitting(meow=True)]
+FRAMES['purr'] = [sitting(blink=True), sitting(blink=True, wag=True)]
 FRAMES['drag'] = [standing((-2, 2, 2, -2)), standing((2, -2, -2, 2))]
 
 def main(out='assets', preview='preview'):
@@ -234,12 +297,21 @@ def main(out='assets', preview='preview'):
             im.save(os.path.join(out, f'{name}_{i}_r.png'))
             ImageOps.mirror(im).save(os.path.join(out, f'{name}_{i}_l.png'))
         sheet_rows.append(imgs)
+    b = Image.new('RGBA', (12, 11))
+    for y, r in enumerate(BUBBLE):
+        for x, c in enumerate(r):
+            b.putpixel((x, y), PAL[c])
+    b.save(os.path.join(out, 'bubble_r.png'))
+    ImageOps.mirror(b).save(os.path.join(out, 'bubble_l.png'))
+    cushion().save(os.path.join(out, 'cushion.png'))
     if preview:
         cols = max(len(r) for r in sheet_rows)
         sheet = Image.new('RGBA', (cols * (W + 2), len(sheet_rows) * (H + 2)), (225, 230, 236, 255))
         for y, r in enumerate(sheet_rows):
             for x, im in enumerate(r):
                 sheet.alpha_composite(im, (x * (W + 2), y * (H + 2)))
+        sheet.alpha_composite(b, ((W + 2) * 2, (H + 2) * 4 + 2))
+        sheet.alpha_composite(cushion(), ((W + 2) * 3, (H + 2) * 4 + 12))
         sheet.resize((sheet.width * 8, sheet.height * 8), Image.NEAREST).save(f'{preview}.png')
 
 if __name__ == '__main__':

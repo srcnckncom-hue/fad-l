@@ -20,11 +20,19 @@ git tag v1.0 && git push origin v1.0
 
 ## Kullanım
 
+Fadıl kendi kafasına göre yaşar:
+
+- **Gezer ve zıplar.** Yürürken arada hoplar, ekranın kenarına gelince döner.
+- **Minderinde uyur.** Uykusu gelince ekranın sağ altındaki kırmızı minderine yürür, üstüne atlar ve kıvrılıp uyur. Uyanınca gerinip aşağı atlar.
+- **Oyun oynar.** Arada fareyi kovalar. İmleç yakınındaysa poposunu sallayıp pusuya yatar, imleç yukarıdaysa ona doğru zıplar.
+- **Sevgi ister.** Arada imlecin altına gelip oturur, kafasının üstünde kalpli bir balonla miyavlar. Seversen mırlar ve kalpler saçar. Sevmezsen küsüp gider.
+
 | Ne yaparsan | Fadıl ne yapar |
 |---|---|
-| Üstüne tıkla | Kalpler çıkar; uyuyorsa uyanır, yürüyorsa oturur |
+| Üstüne tıkla | Kalpler çıkar, mırlar; uyuyorsa uyanır |
+| Fareyi üstünde gezdir | Okşanmış olur, kalpler çıkar |
 | Tutup sürükle | Ayaklarını sallar, bırakınca aşağı düşer |
-| Sağ tık | Menü: sev, uyut, uyandır, gerin, boyut (2x–6x), Windows ile başlat, çıkış |
+| Sağ tık | Menü: sev, oyun oynayalım, minderine git, uyandır, zıpla, boyut (2x–6x), minderi göster, Windows ile başlat, çıkış |
 
 ## Geliştirme
 
