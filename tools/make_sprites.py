@@ -6,15 +6,15 @@ from PIL import Image, ImageOps
 W, H = 32, 24
 PAL = {
     '.': (0, 0, 0, 0),
-    'K': (24, 18, 14, 255),     # kontur
-    'D': (40, 30, 22, 255),     # koyu tekir çizgisi
-    'M': (78, 58, 38, 255),     # ana kahverengi
-    'L': (122, 92, 58, 255),    # açık kahve
-    'T': (176, 138, 90, 255),   # bal rengi / kulak içi / ağız
-    'P': (196, 130, 118, 255),  # pembe burun / ağız içi
-    'E': (190, 180, 80, 255),   # göz
-    'W': (235, 230, 215, 255),  # diş / beyaz
-    'Z': (90, 120, 210, 255),  # uyku z'leri
+    'K': (10, 8, 7, 255),       # kontur
+    'D': (20, 16, 13, 255),     # siyaha yakın tekir çizgisi
+    'M': (44, 35, 28, 255),     # ana renk: çok koyu kahve
+    'L': (70, 56, 42, 255),     # bacak/göğüs: koyu gri-kahve
+    'T': (128, 96, 60, 255),    # ağız çevresi / kulak içi (sıcak kahve)
+    'P': (168, 108, 94, 255),   # burun
+    'E': (176, 166, 72, 255),   # göz
+    'W': (235, 230, 215, 255),  # diş
+    'Z': (90, 120, 210, 255),   # uyku z'leri
 }
 
 def blank():
@@ -172,10 +172,9 @@ def sleeping(breath=False, z=1):
                 g[13 + i][x] = c
         setpx(g, 7, 15, 'K')
     if z == 1:
-        stamp(g, ZS[1], 28, 9)
+        stamp(g, ZS[2], 27, 8)
     else:
-        stamp(g, ZS[1], 27, 10)
-        stamp(g, ZS[2], 29, 4)
+        stamp(g, ZS[2], 29, 3)
     return g
 
 STRETCH = rows("""
